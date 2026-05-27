@@ -17,6 +17,55 @@
     },
   }
 
+  function configuredParentOrigin() {
+    const params = new URLSearchParams(location.search)
+    const value = params.get('parentOrigin') || params.get('parent_origin')
+    if (!value) return null
+    try {
+      const parsed = new URL(value, location.href)
+      return parsed.protocol.startsWith('http') ? parsed.origin : null
+    } catch {
+      return null
+    }
+  }
+
+  function parentOrigin() {
+    const configured = configuredParentOrigin()
+    if (configured) return configured
+
+    if (window.self !== window.top && document.referrer) {
+      try {
+        const referrerUrl = new URL(document.referrer)
+        if (referrerUrl.protocol.startsWith('http')) return referrerUrl.origin
+      } catch {
+        // Fall through to current origin.
+      }
+    }
+
+    return window.location.origin
+  }
+
+  function parentRelativeUrl(href) {
+    if (!href || href.startsWith('#') || /^[a-z][a-z0-9+.-]*:/i.test(href)) return href
+    return parentOrigin() + (href.startsWith('/') ? href : '/' + href)
+  }
+
+  function installTopLinkInterceptor() {
+    document.addEventListener('click', (event) => {
+      const anchor = event.target?.closest?.('a[target="_top"][href^="/"]')
+      if (!anchor) return
+      event.preventDefault()
+      const targetUrl = parentRelativeUrl(anchor.getAttribute('href'))
+      try {
+        window.top.location.href = targetUrl
+      } catch {
+        location.href = targetUrl
+      }
+    }, true)
+  }
+
+  installTopLinkInterceptor()
+
   function init() {
     if (window.__51tokenInteractionsReady) return
     window.__51tokenInteractionsReady = true
@@ -55,31 +104,9 @@
       return '/' + parts.join('/') + '/' + location.hash
     }
 
-    function parentRelativeUrl(href) {
-      if (!href || href.startsWith('#') || /^[a-z][a-z0-9+.-]*:/i.test(href)) return href
-      let parentOrigin = window.location.origin
-      if (window.self !== window.top && document.referrer) {
-        try {
-          const referrerUrl = new URL(document.referrer)
-          if (referrerUrl.protocol.startsWith('http')) parentOrigin = referrerUrl.origin
-        } catch {
-          parentOrigin = window.location.origin
-        }
-      }
-      try {
-        return parentOrigin + (href.startsWith('/') ? href : '/' + href)
-      } catch {
-        return href
-      }
-    }
-
     document.querySelectorAll('a[target="_top"][href^="/"]').forEach((anchor) => {
       const rewrittenHref = parentRelativeUrl(anchor.getAttribute('href'))
       anchor.setAttribute('href', rewrittenHref)
-      anchor.addEventListener('click', (event) => {
-        event.preventDefault()
-        window.top.location.href = rewrittenHref
-      })
     })
 
     document.querySelectorAll('[data-menu-toggle]').forEach((button) => {

@@ -1,6 +1,24 @@
 export default function IframeTestPage() {
   return (
     <main className="iframe-test-shell">
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `
+(() => {
+  const apply = () => {
+    const iframe = document.querySelector('[data-iframe-preview]')
+    const label = document.querySelector('[data-parent-origin-label]')
+    const params = new URLSearchParams(location.search)
+    const parentOrigin = params.get('parentOrigin') || location.origin
+    if (label) label.textContent = parentOrigin
+    if (iframe) iframe.src = '../zh/?parentOrigin=' + encodeURIComponent(parentOrigin)
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply, { once: true })
+  else apply()
+})()
+`,
+        }}
+      />
       <section className="iframe-test-panel">
         <p className="iframe-test-kicker">IFRAME INTEGRATION TEST</p>
         <h1>51Token embedded page test</h1>
@@ -23,20 +41,26 @@ export default function IframeTestPage() {
           </article>
           <article>
             <strong>4</strong>
-            <span>Any /login CTA should navigate the top window, using this parent page origin.</span>
+            <span>Any /login CTA should navigate the top window, using parent origin: <b data-parent-origin-label /></span>
           </article>
         </div>
+        <p>
+          To simulate production explicitly, open <code>/iframe-test/?parentOrigin=https://mysite.xyz</code>. The iframe
+          will load <code>/zh/?parentOrigin=https%3A%2F%2Fmysite.xyz</code>, so clicking login should leave the iframe
+          and navigate the top window to <code>https://mysite.xyz/login</code>.
+        </p>
       </section>
 
       <section className="iframe-stage">
         <div className="iframe-device-bar">
           <span>Parent route: /iframe-test/</span>
-          <span>Iframe src: /zh/</span>
+          <span>Iframe src: /zh/?parentOrigin=...</span>
         </div>
         <iframe
           title="51Token embedded landing page"
-          src="/zh/"
+          src="../zh/"
           className="iframe-preview"
+          data-iframe-preview
           allow="clipboard-write"
         />
       </section>
