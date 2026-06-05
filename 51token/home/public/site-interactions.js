@@ -30,6 +30,9 @@
   }
 
   function parentOrigin() {
+    const configured = configuredParentOrigin()
+    if (configured) return configured
+
     if (window.self !== window.top && document.referrer) {
       try {
         const referrerUrl = new URL(document.referrer)
@@ -38,9 +41,6 @@
         // Fall through to current origin.
       }
     }
-
-    const configured = configuredParentOrigin()
-    if (configured) return configured
 
     return window.location.origin
   }
