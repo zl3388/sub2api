@@ -1,6 +1,8 @@
 import type { SloganConfig } from '@/types/site'
 
 export function Slogan({ slogan }: { slogan: SloganConfig }) {
+  if (slogan.visible === false) return null
+
   return (
     <section className="slogan">
       <h2>

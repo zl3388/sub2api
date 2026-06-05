@@ -9,9 +9,14 @@ export default function IframeTestPage() {
     const iframe = document.querySelector('[data-iframe-preview]')
     const label = document.querySelector('[data-parent-origin-label]')
     const params = new URLSearchParams(location.search)
-    const parentOrigin = params.get('parentOrigin') || location.origin
+    const explicitParentOrigin = params.get('parentOrigin') || params.get('parent_origin')
+    const parentOrigin = explicitParentOrigin || location.origin
     if (label) label.textContent = parentOrigin
-    if (iframe) iframe.src = '../zh/?parentOrigin=' + encodeURIComponent(parentOrigin)
+    if (iframe) {
+      const src = explicitParentOrigin ? '../zh/?parentOrigin=' + encodeURIComponent(parentOrigin) : '../zh/'
+      iframe.referrerPolicy = explicitParentOrigin ? 'no-referrer' : 'strict-origin-when-cross-origin'
+      if (iframe.getAttribute('src') !== src) iframe.setAttribute('src', src)
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply, { once: true })
   else apply()
@@ -45,9 +50,10 @@ export default function IframeTestPage() {
           </article>
         </div>
         <p>
-          To simulate production explicitly, open <code>/iframe-test/?parentOrigin=https://mysite.xyz</code>. The iframe
-          will load <code>/zh/?parentOrigin=https%3A%2F%2Fmysite.xyz</code>, so clicking login should leave the iframe
-          and navigate the top window to <code>https://mysite.xyz/login</code>.
+          By default this page tests the real <code>document.referrer</code> path. To simulate a different production
+          parent explicitly, open <code>/iframe-test/?parentOrigin=https://mysite.xyz</code>. In that mode the iframe
+          disables referrer and loads <code>/zh/?parentOrigin=https%3A%2F%2Fmysite.xyz</code>, so clicking login should
+          leave the iframe and navigate the top window to <code>https://mysite.xyz/login</code>.
         </p>
       </section>
 
@@ -62,6 +68,7 @@ export default function IframeTestPage() {
           className="iframe-preview"
           data-iframe-preview
           allow="clipboard-write"
+          referrerPolicy="strict-origin-when-cross-origin"
         />
       </section>
     </main>

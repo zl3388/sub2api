@@ -121,6 +121,7 @@ completion = client.chat.completions.create(
       { title: '稳定冗余', body: '上游多账户池调度，异常时自动切换健康线路。' },
     ],
     slogan: {
+      visible: false,
       title: '风险归平台，体验归开发者',
       titleSegments: [
         { text: '风险归平台，' },
@@ -304,6 +305,7 @@ completion = client.chat.completions.create(
       { title: 'Resilient fallback', body: 'Multiple upstream account pools are scheduled automatically, switching to healthy routes when exceptions occur.' },
     ],
     slogan: {
+      visible: false,
       title: 'Platform takes the risk, developers keep the experience',
       titleSegments: [
         { text: 'Platform takes the risk, ' },

@@ -30,9 +30,6 @@
   }
 
   function parentOrigin() {
-    const configured = configuredParentOrigin()
-    if (configured) return configured
-
     if (window.self !== window.top && document.referrer) {
       try {
         const referrerUrl = new URL(document.referrer)
@@ -42,29 +39,64 @@
       }
     }
 
+    const configured = configuredParentOrigin()
+    if (configured) return configured
+
     return window.location.origin
   }
 
-  function parentRelativeUrl(href) {
-    if (!href || href.startsWith('#') || /^[a-z][a-z0-9+.-]*:/i.test(href)) return href
-    return parentOrigin() + (href.startsWith('/') ? href : '/' + href)
+  function topRelativePath(anchor) {
+    const stored = anchor.dataset.parentRelativeHref
+    if (stored?.startsWith('/')) return stored
+
+    const rawHref = anchor.getAttribute('href')
+    if (!rawHref) return null
+    if (rawHref.startsWith('/')) return rawHref
+
+    try {
+      const url = new URL(rawHref, location.href)
+      const path = url.pathname + url.search + url.hash
+      if (url.origin === location.origin && /^\/login(?:[/?#]|$)/.test(path)) return path
+    } catch {
+      return null
+    }
+
+    return null
   }
 
-  function installTopLinkInterceptor() {
-    document.addEventListener('click', (event) => {
-      const anchor = event.target?.closest?.('a[target="_top"][href^="/"]')
+  function rewriteAnchorToParent(anchor) {
+    const relativePath = topRelativePath(anchor)
+    if (!relativePath || !relativePath.startsWith('/')) return null
+    const targetUrl = parentOrigin() + relativePath
+    anchor.dataset.parentRelativeHref = relativePath
+    anchor.href = targetUrl
+    return targetUrl
+  }
+
+  function rewriteParentLinks() {
+    document.querySelectorAll('a[target="_top"], a[href="/login"], a[href="/login/"], a[href^="/login?"]').forEach(rewriteAnchorToParent)
+  }
+
+  function installTopLinkRewriter() {
+    const rewriteFromEvent = (event) => {
+      const anchor = event.target?.closest?.('a[target="_top"]')
       if (!anchor) return
-      event.preventDefault()
-      const targetUrl = parentRelativeUrl(anchor.getAttribute('href'))
-      try {
-        window.top.location.href = targetUrl
-      } catch {
-        location.href = targetUrl
-      }
-    }, true)
+      rewriteAnchorToParent(anchor)
+    }
+
+    ;['pointerdown', 'mousedown', 'touchstart', 'click'].forEach((type) => {
+      document.addEventListener(type, rewriteFromEvent, true)
+    })
   }
 
-  installTopLinkInterceptor()
+  function watchParentLinks() {
+    if (!('MutationObserver' in window)) return
+    const observer = new MutationObserver(() => rewriteParentLinks())
+    observer.observe(document.documentElement, { childList: true, subtree: true })
+  }
+
+  installTopLinkRewriter()
+  watchParentLinks()
 
   function init() {
     if (window.__51tokenInteractionsReady) return
@@ -104,10 +136,7 @@
       return '/' + parts.join('/') + '/' + location.hash
     }
 
-    document.querySelectorAll('a[target="_top"][href^="/"]').forEach((anchor) => {
-      const rewrittenHref = parentRelativeUrl(anchor.getAttribute('href'))
-      anchor.setAttribute('href', rewrittenHref)
-    })
+    rewriteParentLinks()
 
     document.querySelectorAll('[data-menu-toggle]').forEach((button) => {
       const nav = document.querySelector('[data-nav-links]')
