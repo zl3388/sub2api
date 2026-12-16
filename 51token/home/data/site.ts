@@ -6,7 +6,6 @@ const sharedSite = {
   domainSuffix: '.online',
   logoSrc: '../51token-logo-svg.svg',
   repositoryUrl: 'https://github.com/Wei-Shaw/sub2api',
-  loginPath: '/login',
 }
 
 export const siteContent = {
@@ -29,7 +28,7 @@ export const siteContent = {
       description: '51Token 起源于真实开发团队自用的 Token 管理需求。我们自己也在持续使用，所以更在意长期稳定、透明计费和异常时的可靠切换。',
       originProof: '自用驱动 · 持续维护 · 不做一次性项目',
       actions: [
-        { label: '开始免费体验', href: '/login', targetTop: true },
+        { label: '开始免费体验', login: true },
         { label: '查看开源项目', href: 'https://github.com/Wei-Shaw/sub2api', external: true },
       ],
       proofs: ['模型不偷换', 'Token 级计费', '秒级 failover'],
@@ -158,7 +157,7 @@ completion = client.chat.completions.create(
       ],
     },
     supportCards: [
-      { title: '官方交流支持', body: '提供微信客服和 QQ 群渠道，适合接入咨询、充值疑问、模型路由异常排查。', action: { label: '登录后查看客服入口', href: '/login', targetTop: true } },
+      { title: '官方交流支持', body: '提供微信客服和 QQ 群渠道，适合接入咨询、充值疑问、模型路由异常排查。', action: { label: '登录后查看客服入口', login: true } },
       { title: '拥抱开源生态', body: '底层基于成熟开源分发架构深度定制。欢迎在 GitHub 查看部署逻辑、提交建议和 Issue。', action: { label: '访问 GitHub 仓库', href: 'https://github.com/Wei-Shaw/sub2api', external: true } },
     ],
     legalModals: [
@@ -213,7 +212,7 @@ completion = client.chat.completions.create(
       description: '51Token started as an internal token-management need from a real development team. We use it every day, so long-term stability, transparent billing, and reliable failover matter to us.',
       originProof: 'Self-used · Continuously maintained · Not a one-off project',
       actions: [
-        { label: 'Try for free', href: '/login', targetTop: true },
+        { label: 'Try for free', login: true },
         { label: 'View open source', href: 'https://github.com/Wei-Shaw/sub2api', external: true },
       ],
       proofs: ['No model swap', 'Token-level billing', 'Second-level failover'],
@@ -341,7 +340,7 @@ completion = client.chat.completions.create(
       ],
     },
     supportCards: [
-      { title: 'Official support channels', body: 'We provide WeChat support and QQ group channels for integration questions, recharge issues, and model-routing troubleshooting.', action: { label: 'Log in to view support entry', href: '/login', targetTop: true } },
+      { title: 'Official support channels', body: 'We provide WeChat support and QQ group channels for integration questions, recharge issues, and model-routing troubleshooting.', action: { label: 'Log in to view support entry', login: true } },
       { title: 'Open-source ecosystem', body: 'The service is deeply customized on top of a mature open-source distribution architecture. Visit GitHub to review deployment logic, submit suggestions, or file issues.', action: { label: 'Visit GitHub repository', href: 'https://github.com/Wei-Shaw/sub2api', external: true } },
     ],
     legalModals: [

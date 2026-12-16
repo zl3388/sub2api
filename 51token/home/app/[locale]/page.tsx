@@ -34,7 +34,12 @@ export default async function LocalizedHomePage({
   const localeMessages = messages[locale]
 
   return (
-    <main className="site-shell">
+    <main
+      className="site-shell"
+      data-login-standalone={localeMessages.controls.loginStandalone}
+      data-login-unavailable={localeMessages.controls.loginUnavailable}
+      data-login-blocked={localeMessages.controls.loginBlocked}
+    >
       <Background />
       <Header labels={localeMessages.controls as ControlLabels} site={content.site} nav={content.nav} locale={locale} />
       <Hero hero={content.hero}>

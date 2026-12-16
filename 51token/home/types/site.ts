@@ -1,6 +1,6 @@
 export type NavItem = { label: string; href: string }
-export type ActionLink = { label: string; href: string; external?: boolean; targetTop?: boolean }
-export type SiteInfo = { name: string; domainSuffix: string; logoSrc: string; repositoryUrl: string; loginPath: string; description: string }
+export type ActionLink = { label: string; login: true } | { label: string; href: string; external?: boolean }
+export type SiteInfo = { name: string; domainSuffix: string; logoSrc: string; repositoryUrl: string; description: string }
 export type HeroConfig = { eyebrow: string; title: string; highlightedTitle: string; suffixTitle: string; description: string; originProof: string; actions: ActionLink[]; proofs: string[] }
 export type CodeSample = { id: string; label: string; language: string; code: string; response: string; latency: string; cost: string }
 export type CodeDemoLabels = { demo: string; tabs: string; latency: string; billing: string }

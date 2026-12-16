@@ -1,3 +1,4 @@
+import { ActionAnchor } from '@/components/ActionAnchor'
 import { Brand } from '@/components/Brand'
 import type { Locale } from '@/i18n/locales'
 import type { ControlLabels, NavItem, SiteInfo } from '@/types/site'
@@ -66,8 +67,8 @@ export function Header({
         </div>
       </div>
       <div className="nav-actions">
-        <a href={site.loginPath} target="_top">{labels.login}</a>
-        <a className="nav-cta" href={site.loginPath} target="_top">{labels.cta}</a>
+        <ActionAnchor action={{ label: labels.login, login: true }} />
+        <ActionAnchor className="nav-cta" action={{ label: labels.cta, login: true }} />
       </div>
       <button
         className="menu-button"

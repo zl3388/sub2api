@@ -17,86 +17,43 @@
     },
   }
 
-  function configuredParentOrigin() {
-    const params = new URLSearchParams(location.search)
-    const value = params.get('parentOrigin') || params.get('parent_origin')
-    if (!value) return null
+  function topOrigin() {
+    const ancestors = window.location.ancestorOrigins
+    if (ancestors?.length) return ancestors[ancestors.length - 1]
     try {
-      const parsed = new URL(value, location.href)
-      return parsed.protocol.startsWith('http') ? parsed.origin : null
+      return window.top.location.origin
     } catch {
+      // Cross-origin frames on browsers without ancestorOrigins cannot read the top location.
       return null
     }
   }
 
-  function parentOrigin() {
-    const configured = configuredParentOrigin()
-    if (configured) return configured
-
-    if (window.self !== window.top && document.referrer) {
-      try {
-        const referrerUrl = new URL(document.referrer)
-        if (referrerUrl.protocol.startsWith('http')) return referrerUrl.origin
-      } catch {
-        // Fall through to current origin.
-      }
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest?.('[data-service-login]')
+    if (!button) return
+    const messages = button.closest('[data-login-standalone]').dataset
+    if (window === window.top) {
+      console.warn('[sub2api:portal-login] portal.standalone', { portal: location.origin })
+      window.alert(messages.loginStandalone)
+      return
     }
 
-    return window.location.origin
-  }
+    const origin = topOrigin()
+    if (!origin || !/^https?:\/\//.test(origin)) {
+      console.warn('[sub2api:portal-login] portal.origin-unavailable', { portal: location.origin })
+      window.alert(messages.loginUnavailable)
+      return
+    }
 
-  function topRelativePath(anchor) {
-    const stored = anchor.dataset.parentRelativeHref
-    if (stored?.startsWith('/')) return stored
-
-    const rawHref = anchor.getAttribute('href')
-    if (!rawHref) return null
-    if (rawHref.startsWith('/')) return rawHref
-
+    // Navigate during the user's click so browsers allow the cross-origin top navigation.
     try {
-      const url = new URL(rawHref, location.href)
-      const path = url.pathname + url.search + url.hash
-      if (url.origin === location.origin && /^\/login(?:[/?#]|$)/.test(path)) return path
+      console.info('[sub2api:portal-login] portal.navigate', { portal: location.origin, service: origin })
+      window.top.location.href = new URL('/login', origin).href
     } catch {
-      return null
+      console.warn('[sub2api:portal-login] portal.navigation-blocked', { service: origin })
+      window.alert(messages.loginBlocked)
     }
-
-    return null
-  }
-
-  function rewriteAnchorToParent(anchor) {
-    const relativePath = topRelativePath(anchor)
-    if (!relativePath || !relativePath.startsWith('/')) return null
-    const targetUrl = parentOrigin() + relativePath
-    anchor.dataset.parentRelativeHref = relativePath
-    anchor.href = targetUrl
-    return targetUrl
-  }
-
-  function rewriteParentLinks() {
-    document.querySelectorAll('a[target="_top"], a[href="/login"], a[href="/login/"], a[href^="/login?"]').forEach(rewriteAnchorToParent)
-  }
-
-  function installTopLinkRewriter() {
-    const rewriteFromEvent = (event) => {
-      const anchor = event.target?.closest?.('a[target="_top"]')
-      if (!anchor) return
-      rewriteAnchorToParent(anchor)
-    }
-
-    ;['pointerdown', 'mousedown', 'touchstart', 'click'].forEach((type) => {
-      document.addEventListener(type, rewriteFromEvent, true)
-    })
-  }
-
-  function watchParentLinks() {
-    if (!('MutationObserver' in window)) return
-    const observer = new MutationObserver(() => rewriteParentLinks())
-    observer.observe(document.documentElement, { childList: true, subtree: true })
-  }
-
-  installTopLinkRewriter()
-  watchParentLinks()
+  })
 
   function init() {
     if (window.__51tokenInteractionsReady) return
@@ -135,8 +92,6 @@
       }
       return '/' + parts.join('/') + '/' + location.hash
     }
-
-    rewriteParentLinks()
 
     document.querySelectorAll('[data-menu-toggle]').forEach((button) => {
       const nav = document.querySelector('[data-nav-links]')
