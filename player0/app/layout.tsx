@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Pad } from "./pad";
-import { gamesUrl } from "./site";
+import { icpNumber, showcaseUrl } from "./site";
 import "./style.css";
 
 export const metadata: Metadata = {
@@ -26,7 +26,7 @@ export default function Layout({ children }: { children: ReactNode }) {
 						<nav aria-label="主导航">
 							<a href="/">首页</a>
 							<a href="/#notes">开发手记</a>
-							<a href={gamesUrl}>游戏合集</a>
+							<a href={showcaseUrl}>技术展示</a>
 							<a href="/#about">关于我</a>
 						</nav>
 					</div>
@@ -35,6 +35,14 @@ export default function Layout({ children }: { children: ReactNode }) {
 				<footer>
 					<div className="wrap">
 						<span>© player0 · 个人开发测试与技术分享，无商业用途。</span>
+						<a
+							className="icp"
+							href="https://beian.miit.gov.cn/"
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							{icpNumber}
+						</a>
 						<a href="#top">回到顶部 ↑</a>
 					</div>
 				</footer>

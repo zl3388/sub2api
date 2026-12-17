@@ -1,10 +1,10 @@
 import { Game } from "../jump";
-export const metadata = { title: "游戏合集" };
-export default function Games() {
+export const metadata = { title: "技术展示 · 暮色一跃" };
+export default function Showcase() {
 	return (
-		<div className="wrap games">
+		<div className="wrap showcase">
 			<a href="/">← 返回主页</a>
-			<h1>游戏合集</h1>
+			<h1>技术展示</h1>
 			<h2>
 				暮色一跃 <span className="category">本站原创技术小样</span>
 			</h2>

@@ -1,6 +1,6 @@
 import { Cat } from "./jump";
 import { Pad } from "./pad";
-import { gamesUrl } from "./site";
+import { showcaseUrl } from "./site";
 import { Journal } from "./journal";
 
 export default function Home() {
@@ -21,9 +21,9 @@ export default function Home() {
 						这里记录我的游戏开发实践与技术探索。
 					</p>
 					<div className="actions">
-						<a className="primary" href={gamesUrl}>
+						<a className="primary" href={showcaseUrl}>
 							<Pad />
-							进入游戏合集
+							试玩技术小样
 						</a>
 						<a className="outline" href="#notes">
 							阅读手记 <span aria-hidden="true">↓</span>
@@ -39,8 +39,8 @@ export default function Home() {
 					player0，热爱游戏和软件开发。玩到一段舒服的跳跃时，我常常想知道，角色在空中多停一瞬，手感会有什么变化？
 				</p>
 				<p>
-					这里是我的个人开发空间。我把这类问题做成可以操作的小实验，再写下实现思路和取舍。你可以先去
-					<a href={gamesUrl}>游戏合集</a>试试，再回来读代码背后的故事。
+					我把这类问题做成可以操作的小实验，再写下实现思路和取舍。你可以先在
+					<a href={showcaseUrl}>技术展示</a>里试玩《暮色一跃》，再回来读代码背后的故事。
 				</p>
 			</section>
 		</>

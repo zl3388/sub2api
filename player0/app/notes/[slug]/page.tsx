@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { gamesUrl, notes } from "../../site";
+import { notes, showcaseUrl } from "../../site";
 
 type Props = { params: Promise<{ slug: string }> };
 export const generateStaticParams = () => notes.map(({ slug }) => ({ slug }));
@@ -33,7 +33,7 @@ export default async function Article(props: Props) {
 				</section>
 			))}
 			<div className="actions">
-				<a href={gamesUrl}>去游戏合集试玩 →</a>
+				<a href={showcaseUrl}>试玩《暮色一跃》 →</a>
 				<a href="/#notes">所有手记</a>
 			</div>
 		</article>
