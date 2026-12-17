@@ -1,5 +1,5 @@
 export const showcaseUrl = "/showcase/";
-export const icpNumber = "沪ICP备2026017481号";
+export const icpNumber = "沪ICP备2026017481号-3";
 
 export const notes = [
 	{
