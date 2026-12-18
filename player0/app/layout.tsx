@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import type { ReactNode } from "react";
 import { Pad } from "./pad";
-import { icpNumber, showcaseUrl } from "./site";
+import { icpNumber, publicSecurityFiling, showcaseUrl } from "./site";
 import "./style.css";
 
 export const metadata: Metadata = {
@@ -35,14 +36,25 @@ export default function Layout({ children }: { children: ReactNode }) {
 				<footer>
 					<div className="wrap">
 						<span>© player0 · 个人开发测试与技术分享，无商业用途。</span>
-						<a
-							className="icp"
-							href="https://beian.miit.gov.cn/"
-							target="_blank"
-							rel="noopener noreferrer"
-						>
-							{icpNumber}
-						</a>
+						<div className="filings">
+							<a
+								href="https://beian.miit.gov.cn/"
+								target="_blank"
+								rel="noopener noreferrer"
+							>
+								{icpNumber}
+							</a>
+							<a href={publicSecurityFiling.url} target="_blank" rel="noreferrer">
+								<Image
+									src="/public-security-filing-icon.png"
+									width={18}
+									height={20}
+									alt=""
+									unoptimized
+								/>
+								{publicSecurityFiling.label}
+							</a>
+						</div>
 						<a href="#top">回到顶部 ↑</a>
 					</div>
 				</footer>

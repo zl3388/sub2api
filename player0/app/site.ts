@@ -1,5 +1,10 @@
 export const showcaseUrl = "/showcase/";
 export const icpNumber = "沪ICP备2026017481号-3";
+const publicSecurityCode = "31011402022559";
+export const publicSecurityFiling = {
+	label: `沪公网安备${publicSecurityCode}号`,
+	url: `https://beian.mps.gov.cn/#/query/webSearch?code=${publicSecurityCode}`,
+};
 
 export const notes = [
 	{
